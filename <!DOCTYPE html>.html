@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>堆疊（Stack）與佇列（Queue）— 簡易資料結構教學</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+    }
+
+    /* 進場平滑動畫 */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* 退場平滑動畫 */
+    @keyframes fadeSlideOut {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+    }
+
+    .item-enter {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .item-exit {
+      animation: fadeSlideOut 0.22s ease-in forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+
+    <!-- 1. 標題與主要用途 -->
+    <header class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+      <div class="space-y-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium">
+          資料結構基礎教材
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+          堆疊（Stack）與佇列（Queue）
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          兩者都是常見的線性資料結構，差別在於資料<strong>取出（刪除）的順序</strong>：
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="rounded-xl bg-indigo-50/70 border border-indigo-100 p-4">
+            <h2 class="font-bold text-indigo-900 text-sm mb-1">堆疊 Stack — 後進先出（LIFO）</h2>
+            <p class="text-xs sm:text-sm text-indigo-800/80 leading-relaxed">
+              Last-In, First-Out。最後放進去的資料會最先被取出。<br />
+              <strong>應用：</strong>疊盤子、瀏覽器上一頁、編輯器復原（Undo）、函式呼叫堆疊。
+            </p>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-4">
+            <h2 class="font-bold text-emerald-900 text-sm mb-1">佇列 Queue — 先進先出（FIFO）</h2>
+            <p class="text-xs sm:text-sm text-emerald-800/80 leading-relaxed">
+              First-In, First-Out。最早排進去的資料會最先被處理。<br />
+              <strong>應用：</strong>排隊買票、印表機工作排程、訊息佇列、廣度優先搜尋（BFS）。
+            </p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2. 簡易互動動畫區 -->
+    <section class="space-y-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">互動操作演示</h2>
+        <p class="text-sm text-slate-500 mt-0.5">輸入數值或文字，點選按鈕即可觀察元素的進出順序與動畫。</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Stack 卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900">堆疊（Stack）</h3>
+                <p class="text-xs text-slate-500">Top 在上方，僅能從頂端新增與移除</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold">LIFO</span>
+            </div>
+
+            <!-- 操作列 -->
+            <div class="flex flex-wrap gap-2">
+              <input id="stackInput" type="text" maxlength="8" placeholder="輸入值 (如 10)"
+                class="flex-1 min-w-[110px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" />
+              <button id="pushBtn"
+                class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+                Push
+              </button>
+              <button id="popBtn"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                Pop
+              </button>
+              <button id="stackResetBtn"
+                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-sm transition">
+                重設
+              </button>
+            </div>
+
+            <!-- 視覺化容器（由下往上疊） -->
+            <div class="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-4 min-h-[210px] flex flex-col justify-end items-center relative">
+              <span class="text-[11px] font-medium text-slate-400 absolute top-2 right-3">Top（頂端）↓</span>
+              <div id="stackContainer" class="w-full max-w-[200px] flex flex-col-reverse gap-2 pt-4"></div>
+              <p id="stackEmpty" class="text-xs text-slate-400 absolute inset-0 flex items-center justify-center pointer-events-none hidden">
+                堆疊目前為空
+              </p>
+            </div>
+          </div>
+
+          <!-- 操作說明 -->
+          <div id="stackStatus" class="text-xs sm:text-sm bg-indigo-50/60 text-indigo-900 px-3.5 py-2.5 rounded-xl border border-indigo-100">
+            等待操作中（已預載範例資料）。
+          </div>
+        </div>
+
+        <!-- Queue 卡片 -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-bold text-slate-900">佇列（Queue）</h3>
+                <p class="text-xs text-slate-500">Rear 端加入，Front 端取出</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">FIFO</span>
+            </div>
+
+            <!-- 操作列 -->
+            <div class="flex flex-wrap gap-2">
+              <input id="queueInput" type="text" maxlength="8" placeholder="輸入值 (如 A)"
+                class="flex-1 min-w-[110px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+              <button id="enqueueBtn"
+                class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">
+                Enqueue
+              </button>
+              <button id="dequeueBtn"
+                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                Dequeue
+              </button>
+              <button id="queueResetBtn"
+                class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-500 text-sm transition">
+                重設
+              </button>
+            </div>
+
+            <!-- 視覺化容器（由左至右排隊） -->
+            <div class="bg-slate-50 rounded-xl border border-dashed border-slate-300 p-4 min-h-[210px] flex flex-col justify-center relative">
+              <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-3 px-1">
+                <span>← Front（取出端）</span>
+                <span>Rear（加入端）←</span>
+              </div>
+              <div id="queueContainer" class="flex flex-wrap items-center gap-2 min-h-[52px]"></div>
+              <p id="queueEmpty" class="text-xs text-slate-400 absolute inset-0 flex items-center justify-center pointer-events-none hidden">
+                佇列目前為空
+              </p>
+            </div>
+          </div>
+
+          <!-- 操作說明 -->
+          <div id="queueStatus" class="text-xs sm:text-sm bg-emerald-50/60 text-emerald-900 px-3.5 py-2.5 rounded-xl border border-emerald-100">
+            等待操作中（已預載範例資料）。
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. 提供的功能與時間複雜度 -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-4">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900">提供的功能與時間複雜度</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-600">
+              <th class="py-3 pr-4 font-semibold">資料結構</th>
+              <th class="py-3 px-4 font-semibold">操作名稱</th>
+              <th class="py-3 px-4 font-semibold">說明</th>
+              <th class="py-3 pl-4 font-semibold text-right">時間複雜度</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td class="py-3 pr-4 font-medium text-indigo-700" rowspan="3">堆疊 Stack</td>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Push(x)</td>
+              <td class="py-3 px-4">將元素放入堆疊頂端</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Pop()</td>
+              <td class="py-3 px-4">移除並回傳堆疊頂端元素</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Peek()</td>
+              <td class="py-3 px-4">查看頂端元素但不移除</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+            <tr>
+              <td class="py-3 pr-4 font-medium text-emerald-700" rowspan="3">佇列 Queue</td>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Enqueue(x)</td>
+              <td class="py-3 px-4">將元素加入佇列尾端（Rear）</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Dequeue()</td>
+              <td class="py-3 px-4">移除並回傳佇列前端元素（Front）</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+            <tr>
+              <td class="py-3 px-4 font-mono text-xs sm:text-sm">Front()</td>
+              <td class="py-3 px-4">查看前端元素但不移除</td>
+              <td class="py-3 pl-4 font-mono text-right text-emerald-600 font-semibold">O(1)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 核心原理解說 & 5. 參考資料 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">核心原理解說</h2>
+        <ul class="list-disc list-inside space-y-2 text-sm text-slate-600 leading-relaxed">
+          <li><strong>操作位置受限：</strong>Stack 僅允許在同一端（Top）進出；Queue 則是從尾端（Rear）進、從前端（Front）出。</li>
+          <li><strong>底層實作方式：</strong>兩者皆可用陣列（Array）或鏈結串列（Linked List）實作，以維持所有基本操作皆為常數時間 <code class="font-mono text-slate-800">O(1)</code>。</li>
+          <li><strong>空間考量：</strong>若以固定大小陣列實作 Queue，通常會搭配環狀陣列（Circular Queue）避免前方空間浪費。</li>
+        </ul>
+      </section>
+
+      <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="text-lg font-bold text-slate-900">參考資料</h2>
+        <ul class="space-y-2.5 text-sm text-slate-600">
+          <li>
+            <span class="font-semibold text-slate-800">CLRS：</span>
+            <em>Introduction to Algorithms</em>（Chapter 10: Elementary Data Structures）
+          </li>
+          <li>
+            <span class="font-semibold text-slate-800">GeeksforGeeks：</span>
+            <a href="https://www.geeksforgeeks.org/stack-data-structure/" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">Stack Data Structure</a>
+            ／
+            <a href="https://www.geeksforgeeks.org/queue-data-structure/" target="_blank" rel="noopener noreferrer" class="text-emerald-600 hover:underline">Queue Data Structure</a>
+          </li>
+          <li>
+            <span class="font-semibold text-slate-800">VisuAlgo：</span>
+            <a href="https://visualgo.net/en/list" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:underline">Linked List, Stack, Queue 互動視覺化</a>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 pt-2">
+      堆疊與佇列簡易教學網站 · 資料結構課程作業
+    </footer>
+
+  </div>
+
+  <!-- 互動邏輯腳本 -->
+  <script>
+    // ---------- Stack 邏輯 ----------
+    let stack = ['10', '20'];
+    const stackContainer = document.getElementById('stackContainer');
+    const stackEmpty = document.getElementById('stackEmpty');
+    const stackStatus = document.getElementById('stackStatus');
+    const stackInput = document.getElementById('stackInput');
+
+    function renderStack(animateLast = false) {
+      stackContainer.innerHTML = '';
+      stackEmpty.classList.toggle('hidden', stack.length > 0);
+
+      stack.forEach((val, idx) => {
+        const el = document.createElement('div');
+        const isTop = idx === stack.length - 1;
+        el.className = `w-full py-2.5 px-4 rounded-xl text-center font-semibold text-sm border transition ${
+          isTop
+            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200'
+        } ${animateLast && isTop ? 'item-enter' : ''}`;
+        el.textContent = isTop ? `${val}  (Top)` : val;
+        stackContainer.appendChild(el);
+      });
+    }
+
+    document.getElementById('pushBtn').addEventListener('click', () => {
+      const val = stackInput.value.trim();
+      if (!val) {
+        stackStatus.textContent = '請先輸入要 Push 的數值或文字。';
+        stackInput.focus();
+        return;
+      }
+      if (stack.length >= 6) {
+        stackStatus.textContent = '為了版面整潔，範例堆疊上限為 6 個元素。';
+        return;
+      }
+      stack.push(val);
+      renderStack(true);
+      stackStatus.textContent = `Push ${val} 到堆疊頂端（目前共 ${stack.length} 個元素）。`;
+      stackInput.value = '';
+      stackInput.focus();
+    });
+
+    document.getElementById('popBtn').addEventListener('click', () => {
+      if (stack.length === 0) {
+        stackStatus.textContent = '堆疊是空的，無法執行 Pop。';
+        return;
+      }
+      const items = stackContainer.children;
+      const topEl = items[items.length - 1];
+      const removedVal = stack[stack.length - 1];
+
+      if (topEl) {
+        topEl.classList.add('item-exit');
+        setTimeout(() => {
+          stack.pop();
+          renderStack(false);
+          stackStatus.textContent = `Pop 取出頂端元素 ${removedVal}（目前剩餘 ${stack.length} 個元素）。`;
+        }, 200);
+      }
+    });
+
+    document.getElementById('stackResetBtn').addEventListener('click', () => {
+      stack = [];
+      renderStack(false);
+      stackStatus.textContent = '已清空並重設堆疊。';
+    });
+
+    stackInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('pushBtn').click();
+    });
+
+    // ---------- Queue 邏輯 ----------
+    let queue = ['A', 'B'];
+    const queueContainer = document.getElementById('queueContainer');
+    const queueEmpty = document.getElementById('queueEmpty');
+    const queueStatus = document.getElementById('queueStatus');
+    const queueInput = document.getElementById('queueInput');
+
+    function renderQueue(animateLast = false) {
+      queueContainer.innerHTML = '';
+      queueEmpty.classList.toggle('hidden', queue.length > 0);
+
+      queue.forEach((val, idx) => {
+        const el = document.createElement('div');
+        const isFront = idx === 0;
+        const isRear = idx === queue.length - 1;
+        el.className = `px-4 py-2.5 rounded-xl font-semibold text-sm border transition ${
+          isFront
+            ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+            : 'bg-white text-slate-700 border-slate-200'
+        } ${animateLast && isRear ? 'item-enter' : ''}`;
+        el.textContent = val;
+        queueContainer.appendChild(el);
+      });
+    }
+
+    document.getElementById('enqueueBtn').addEventListener('click', () => {
+      const val = queueInput.value.trim();
+      if (!val) {
+        queueStatus.textContent = '請先輸入要 Enqueue 的數值或文字。';
+        queueInput.focus();
+        return;
+      }
+      if (queue.length >= 6) {
+        queueStatus.textContent = '為了版面整潔，範例佇列上限為 6 個元素。';
+        return;
+      }
+      queue.push(val);
+      renderQueue(true);
+      queueStatus.textContent = `Enqueue ${val} 加入佇列尾端（目前共 ${queue.length} 個元素）。`;
+      queueInput.value = '';
+      queueInput.focus();
+    });
+
+    document.getElementById('dequeueBtn').addEventListener('click', () => {
+      if (queue.length === 0) {
+        queueStatus.textContent = '佇列是空的，無法執行 Dequeue。';
+        return;
+      }
+      const frontEl = queueContainer.children[0];
+      const removedVal = queue[0];
+
+      if (frontEl) {
+        frontEl.classList.add('item-exit');
+        setTimeout(() => {
+          queue.shift();
+          renderQueue(false);
+          queueStatus.textContent = `Dequeue 移除前端元素 ${removedVal}（目前剩餘 ${queue.length} 個元素）。`;
+        }, 200);
+      }
+    });
+
+    document.getElementById('queueResetBtn').addEventListener('click', () => {
+      queue = [];
+      renderQueue(false);
+      queueStatus.textContent = '已清空並重設佇列。';
+    });
+
+    queueInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('enqueueBtn').click();
+    });
+
+    // 初始化畫面
+    renderStack(false);
+    renderQueue(false);
+  </script>
+</body>
+</html>
